@@ -111,7 +111,7 @@ def download_images_and_get_verse(mass_date):
     
     mass_title_id = calendar[mass_date.month][mass_date.strftime("%Y-%m-%d")]
 
-    for y in tries:
+    for y in TRIES:
         url = f"{LAGUMISA_BASE_URL}{y}-{mass_title_id}"
 
         # try this url, and search for images in edisibaru
@@ -320,20 +320,29 @@ def main():
     texts_id, id_verses = extract_imankatolik(mass_date)
     psalms = get_en_psalms(mazmur_verse)
 
+    id_verses_split = id_verses.split(";")
+    id_first_verse = ABBREVS[id_verses_split[0].split(".")[0].strip()]
+    id_second_verse = ABBREVS[id_verses_split[2].split(".")[0].strip()]
+    id_gospel_verse = ABBREVS[id_verses_split[3].split(".")[0].strip()]
+
+    first_book, first_verse_num = first_verse.rsplit(" ", 1)
+    second_book, second_verse_num = second_verse.rsplit(" ", 1)
+    gospel_book, gospel_verse_num = gospel_verse.rsplit(" ", 1)
+
     # create the presentation
     prs = Presentation("resources/template.pptx")
     create_warning_slide(prs, id_verses, f"{first_verse};{second_verse};{gospel_verse}.")
     create_birthday_slide(prs, mass_date)
-    create_first_reading_slide(prs, texts_id[0], first_reading, first_verse)
+    create_first_reading_slide(prs, texts_id[0], first_reading, f"{id_first_verse.upper()} ({first_book.upper()}) {first_verse_num}")
 
     for text in mazmur:
         create_resp_psalm_slide(prs, psalm_loc, text, psalms)
 
-    create_second_reading_slide(prs, texts_id[2], second_reading, second_verse)
+    create_second_reading_slide(prs, texts_id[2], second_reading, f"{id_second_verse.upper()} ({second_book.upper()}) {second_verse_num}")
 
     create_gospel_acclamation_slide(prs, ayat, "Translate it yourself please I have no idea where to find the source :)")
 
-    create_gospel_slide(prs, texts_id[3], gospel, gospel_verse)
+    create_gospel_slide(prs, texts_id[3], gospel, f"{id_gospel_verse.upper()} ({gospel_book.upper()}) {gospel_verse_num}")
     pptxfilename = mass_date.strftime("%Y%m%d")
     prs.save(f"{pptxfilename}.pptx")
 
