@@ -2,6 +2,10 @@ import scrapy
 from datetime import datetime, timedelta
 from urllib.parse import urlparse, parse_qs
 
+YEAR = 2026
+DATE_START = "2026-01-01"
+DATE_END = "2027-01-01"
+
 BASE_URL = "https://www.imankatolik.or.id/kalender.php?"
 # converts month number to ID abbrev for months, index 0 is empty
 NUM_TO_MONTH_ID = ["", "Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"] 
@@ -33,11 +37,10 @@ class CalendarSpider(scrapy.Spider):
 
     async def start(self):
         urls = []
-        year = 2025
-        months = [m for m in range(6,13)]
+        months = [m for m in range(1,13)]
 
         for month in months:
-            urls.append(f"{BASE_URL}b={month}&t={year}")
+            urls.append(f"{BASE_URL}b={month}&t={YEAR}")
 
         for url in urls:
             yield scrapy.Request(url=url, callback=self.parse)
@@ -45,7 +48,7 @@ class CalendarSpider(scrapy.Spider):
     def parse(self, response):
         month_dates = []
         res = dict()
-        dates = sundays_between("2025-06-01", "2026-01-01")
+        dates = sundays_between(DATE_START, DATE_END)
         
         for d in dates:
             parsed_url = urlparse(response.url)
@@ -64,6 +67,6 @@ class CalendarSpider(scrapy.Spider):
             mass_title = response.xpath(f'//a[@href="/kalender/{day}{month}.html"]/div[@class="k_perayaan"]//text()').getall()
             mass_title = "".join(mass_title).replace("\r", "").replace("\n", "").lower()
 
-            res[d.strftime("%Y-%m-%d")] = mass_title
+            res[d.strftime("%Y-%m-%d")] = mass_title.replace(" ", "-")
 
         yield res

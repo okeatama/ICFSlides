@@ -1,53 +1,15 @@
 [
     {},
-    {},
-    {},
-    {},
-    {},
-    {},
-    {
-        "2025-06-01": "hari-minggu-paskah-7",
-        "2025-06-08": "hari-raya-pentakosta",
-        "2025-06-15": "hari-raya-tritunggal-mahakudus",
-        "2025-06-22": "hari-raya-tubuh-dan-darah-kristus",
-        "2025-06-29": "hari-raya-st-petrus-dan-paulus"
-    },
-    {
-        "2025-07-06": "minggu-biasa-14",
-        "2025-07-13": "minggu-biasa-15",
-        "2025-07-20": "minggu-biasa-16",
-        "2025-07-27": "minggu-biasa-17"
-    },
-    {
-        "2025-08-03": "minggu-biasa-18",
-        "2025-08-10": "hari-raya-spmaria-diangkat-ke-surga",
-        "2025-08-17": "hari-raya-kemerdekaan",
-        "2025-08-24": "minggu-biasa-21",
-        "2025-08-31": "minggu-biasa-22"
-    },
-    {
-        "2025-09-07": "minggu-biasa-23",
-        "2025-09-14": "pesta-salib-suci",
-        "2025-09-21": "minggu-biasa-25",
-        "2025-09-28": "minggu-biasa-26"
-    },
-    {
-        "2025-10-05": "minggu-biasa-27",
-        "2025-10-12": "minggu-biasa-28",
-        "2025-10-19": "minggu-biasa-29",
-        "2025-10-26": "minggu-biasa-30"
-    },
-    {
-        "2025-11-02": "peringatan-arwah-semua-orang-beriman",
-        "2025-11-09": "minggu-biasa-32",
-        "2025-11-16": "minggu-biasa-33",
-        "2025-11-23": "hari-raya-tuhan-kita-yesus-kristus-raja-semesta-alam",
-        "2025-11-30": "minggu-adven-1"
-    },
-    {
-        "2025-12-07": "minggu-adven-2",
-        "2025-12-14": "minggu-adven-3",
-        "2025-12-21": "minggu-adven-4",
-        "2025-12-28": "pesta-keluarga-kudus-yesus-maria-yusuf"
-    }
+{"2026-01-01": "hari-raya-santa-maria-bunda-allah", "2026-01-04": "hari-raya-penampakan-tuhan", "2026-01-11": "pesta-pembaptisan-tuhan", "2026-01-18": "minggu-biasa-2", "2026-01-25": "minggu-biasa-iii-hari-minggu-sabda-allahpenutupan-pekan-doa-sedunia"},
+{"2026-02-01": "minggu-biasa-4", "2026-02-08": "minggu-biasa-5", "2026-02-15": "minggu-biasa-6", "2026-02-22": "minggu-prapaskah-1"},
+{"2026-03-01": "minggu-prapaskah-2", "2026-03-08": "minggu-prapaskah-3", "2026-03-15": "minggu-prapaskah-4", "2026-03-22": "minggu-prapaskah-5", "2026-03-29": "minggu-palma"},
+{"2026-04-05": "hari-raya-paskah", "2026-04-12": "hari-minggu-paskah-2", "2026-04-19": "minggu-paskah-3", "2026-04-26": "minggu-paskah-4"},
+{"2026-05-03": "minggu-paskah-v", "2026-05-10": "minggu-paskah-vi", "2026-05-17": "minggu-paskah-7", "2026-05-24": "hari-raya-pentakosta", "2026-05-31": "hari-raya-tritunggal-mahakudus"},
+{"2026-06-07": "hari-raya-tubuh-dan-darah-kristus", "2026-06-14": "minggu-biasa-xi", "2026-06-21": "minggu-biasa-xi", "2026-06-28": "minggu-biasa-xiii"},
+{"2026-07-05": "minggu-biasa-xiv", "2026-07-12": "minggu-biasa-xv", "2026-07-19": "minggu-biasa-xvi", "2026-07-26": "minggu-biasa-xvii-hari-orangtua,-kakek-dan-nenek-sedunia"},
+{"2026-08-02": "minggu-biasa-xviii", "2026-08-09": "minggu-biasa-xix-", "2026-08-16": "hari-rayasp-maria-diangkat-ke-surga", "2026-08-23": "minggu-biasa-xxi", "2026-08-30": "minggu-biasa-xxii-"},
+{"2026-09-06": "minggu-biasa-xxiii-hari-minggu-kitab-suci-nasional", "2026-09-13": "minggu-biasa-xxiv", "2026-09-20": "minggu-biasa-xxv", "2026-09-27": "minggu-biasa-xxvi"},
+{"2026-10-04": "minggu-biasa-xxvii-", "2026-10-11": "minggu-biasa-xxviii", "2026-10-18": "minggu-biasa-xxix-hari-minggu-misi", "2026-10-25": "minggu-biasa-xxx"},
+{"2026-11-01": "hari-raya-semua-orang-kudus", "2026-11-08": "minggu-biasa-32", "2026-11-15": "minggu-biasa-xxxiii", "2026-11-22": "hari-raya-tuhan-kita-yesus-kristus-raja-semesta-alamhari-orang-muda-sedunia", "2026-11-29": "hari-mingguadven-i-"},
+{"2026-12-06": "hari-minggu-adven-ii", "2026-12-13": "hari-minggu-adven-3", "2026-12-20": "hari-minggu-adven-iv", "2026-12-27": "pesta-keluarga-kudus,-yesus,-maria,-yusuf"}
 ]

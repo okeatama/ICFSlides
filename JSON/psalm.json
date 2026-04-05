@@ -429,17 +429,13 @@
     "29": {
         "1": "Pay tribute to Yahweh, you sons of God,[*a] tribute to Yahweh of glory and power,",
         "2": "tribute to Yahweh of the glory of his name, worship Yahweh in his sacred court.",
-        "3a": "The voice of Yahweh over the waters!",
-        "3c": "Yahweh over the multitudinous waters!",
+        "3": "The voice of Yahweh over the waters! The God of glory thunders. Yahweh over the multitudinous waters!",
         "4": "The voice of Yahweh in power! The voice of Yahweh in splendour!",
         "5": "The voice of Yahweh shatters the cedars, Yahweh shatters the cedars of Lebanon,",
         "6": "making Lebanon leap like a calf, Sirion[*b] like a young wild bull.",
         "7": "The voice of Yahweh sharpens lightning shafts!",
         "8": "The voice of Yahweh sets the wilderness shaking. Yahweh shakes the wilderness of Kadesh.",
-        "9a": "The voice of Yahweh sets the terebinths shuddering",
-        "9b": "stripping the forests bare.",
-        "3b": "The God of glory thunders.",
-        "9c": "In his palace everything cries, 'Glory!'",
+        "9": "The voice of Yahweh sets the terebinths shuddering stripping the forests bare. In his palace everything cries, 'Glory!'",
         "10": "Yahweh sat enthroned for the Flood, Yahweh sits enthroned as a king for ever.",
         "11": "Yahweh gives strength to his people, Yahweh blesses his people with peace."
     },
@@ -1553,7 +1549,7 @@
         "17": "give me one proof of your goodness. Yahweh, make my opponents ashamed, show them that you are my help and consolation."
     },
     "87": {
-        "2a": "Yahweh loves",
+        "2": "Yahweh loves",
         "1": "his city founded on the holy mountain;",
         "2b": "he prefers the gates of Zion",
         "2c": "to any town in Jacob.",
@@ -2469,9 +2465,7 @@
         "2": "You will eat what your hands have worked for, happiness and prosperity will be yours.",
         "3": "Your wife: a fruitful vine on the inner walls of your house. Your sons: round your table like shoots round an olive tree.",
         "4": "Such are the blessings that fall on the man who fears Yahweh.",
-        "5a": "May Yahweh bless you from Zion",
-        "5c": "all the days of your life!",
-        "5b": "May you see Jerusalem prosperous",
+        "5": "May Yahweh bless you from Zion all the days of your life! May you see Jerusalem prosperous",
         "6": "and live to see your children's children! Peace to Israel!"
     },
     "129": {
@@ -2727,12 +2721,8 @@
         "5": "Happy the man who has the God of Jacob to help him, whose hope is fixed on Yahweh his God,",
         "6": "maker of heaven and earth, and the sea, and all that these hold! Yahweh, forever faithful,",
         "7": "gives justice to those denied it, gives food to the hungry, gives liberty to prisoners.",
-        "8a": "Yahweh restores sight to the blind,",
-        "8b": "Yahweh straightens the bent,",
-        "9a": "Yahweh protects the stranger,",
-        "9b": "he keeps the orphan and widow.",
-        "8c": "Yahweh loves the virtuous,",
-        "9c": "and frustrates the wicked.",
+        "8": "Yahweh restores sight to the blind, Yahweh straightens the bent, Yahweh loves the virtuous,",
+        "9": "Yahweh protects the stranger, he keeps the orphan and widow. and frustrates the wicked.",
         "10": "Yahweh reigns for ever, your God, Zion, from age to age."
     },
     "147": {

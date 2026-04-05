@@ -9,6 +9,7 @@ from constants import *
 import csv
 from time import sleep
 import re
+import itertools
 
 # Target website
 
@@ -125,6 +126,8 @@ def download_images_and_get_verse(mass_date):
 
         # 1: since there is always an image before the 2 we want
         imgs = edisibaru.find_all("img")[1:]
+        # TEMPORARY MEASURE
+        # imgs = edisibaru.find_all("img")[0:]
 
         for i, img_tag in enumerate(imgs):
             img_url = urljoin(url, img_tag.get("src"))
@@ -145,7 +148,11 @@ def download_images_and_get_verse(mass_date):
 
         ayat = "\n".join(presyair[1].text.split('\n')[2:])
 
-        mazmur_verse = edisibaru.find("a", class_="aayat").text
+        try:
+            mazmur_verse = edisibaru.find("a", class_="aayat").text
+        except:
+            print(f"NO MAZMUR IN {url}")
+            mazmur_verse = ""
         return (mazmur, mazmur_verse, ayat)
 
 def extract_universalis(mass_date):
@@ -167,58 +174,70 @@ def extract_universalis(mass_date):
 
     first_reading = ""
     second_reading = ""
+    gospel_acclamation = ""
     gospel = ""
     # signifies if they have collected first, second and gospel
-    flags = [False, False, False] # first reading second reading, gospel
+    flags = [False, False, False, False] # first reading second reading, gospel acclamation, gospel
 
     line_iter = iter(content.split('\n'))
-    sentinel = object()
+    
     while True:
-        line = next(line_iter, sentinel)
-        if line is sentinel:
+        line = next(line_iter, SENTINEL)
+        if line is SENTINEL:
             # out of iteration
             break
 
         if "First reading" in line and not flags[0]:
             readings = [] # array of strings of line of verses
             while True:
-                next_line = next(line_iter, sentinel)
-                if (next_line is sentinel) or next_line.strip().startswith("How to listen"):
+                next_line, line_iter = peek(line_iter)
+                if (next_line is SENTINEL) or next_line.strip().startswith("How to listen"):
                     # break out of the iteration
                     break
                 readings.append(next_line.strip())
-            
+                next(line_iter) # we only peeked, now actually go next
             first_reading = "\n".join(readings)
             flags[0] = True
         elif "Second reading" in line and not flags[1]:
             readings = []
             while True:
-                next_line = next(line_iter, sentinel)
-                if (next_line is sentinel) or next_line.strip().startswith("Gospel Acclamation"):
+                next_line, line_iter = peek(line_iter)
+                if (next_line is SENTINEL) or next_line.strip().startswith("Gospel Acclamation"):
                     # break out of the iteration
                     break
                 readings.append(next_line.strip())
+                next(line_iter)
             second_reading = "\n".join(readings)
             flags[1] = True
-        elif "Gospel Acclamation" in line:
-            # skip over Gospel Acclamation, since this word contains "Gospel"
-            continue
-        elif "Gospel" in line and not flags[2]:
+        elif "Gospel Acclamation" in line and not flags[2]:
             readings = []
             while True:
-                next_line = next(line_iter, sentinel)
-                if (next_line is sentinel) or next_line.strip().startswith("The responsorial psalms"):
+                next_line, line_iter = peek(line_iter)
+                if (next_line is SENTINEL) or next_line.strip().startswith("Alleluia!"):
                     # break out of the iteration
                     break
                 readings.append(next_line.strip())
-            gospel = "\n".join(readings)
+                next(line_iter)
+            gospel_acclamation = "\n".join(readings)
             flags[2] = True
+            
+        elif "Gospel" in line and not flags[3]:
+            readings = []
+            while True:
+                next_line, line_iter = peek(line_iter)
+                if (next_line is SENTINEL) or next_line.strip().startswith("The responsorial psalms"):
+                    # break out of the iteration
+                    break
+                readings.append(next_line.strip())
+                next(line_iter)
+            gospel = "\n".join(readings)
+            flags[3] = True
         
         if all(flags):
             # all three has been extracted, no need to go any further
             break
     
-    return (first_reading, first_verse, psalm_loc, second_reading, second_verse, gospel, gospel_verse)
+    return (first_reading, first_verse, psalm_loc, second_reading, second_verse, gospel_acclamation, gospel, gospel_verse)
 
 def extract_imankatolik(mass_date):
     # scrape from https://www.imankatolik.or.id/kalender.php
@@ -267,7 +286,9 @@ def get_en_psalms(verses):
     # verses is expected to be like MAZMUR 143:1-2.5-6.7ab.8ab.10;R:1a
 
     # removes MAZMUR, can assume its from PSALM, and remove last bits after ; which we don't need
+    # TEMPORARY MEASURE
     verses = verses.split(" ", 1)[1].split(";")[0] 
+    # verses = verses.split(";")[0]
     # 143:1-2.5-6.7ab.8ab.10
     # remove any letters
     verses = verses.replace("a", "").replace("b", "").replace("c", "").replace("d", "")
@@ -290,7 +311,11 @@ def get_en_psalms(verses):
         psalms = json.load(file)
 
         for verse in verse_list:
-            res_verses.append(psalms[chapter][str(verse)])
+            try:
+                res_verses.append(psalms[chapter][str(verse)])
+            except KeyError:
+                print(f"ADD PSALMS {chapter}:{verse}")
+            
 
     return "\n".join(res_verses)
 
@@ -308,17 +333,28 @@ def expand_ranges(s):
             numbers.append(int(part))
     return numbers
 
+def peek(iterable):
+    first = next(iterable, SENTINEL)
+    return first, itertools.chain([first], iterable)
+
 def main():
 
     mass_date = get_next_sunday()
+    # mass_date = datetime.strptime("01-01-2026", "%d-%m-%Y").date()
 
     # scrape from lagumisa
     mazmur, mazmur_verse, ayat = download_images_and_get_verse(mass_date)
 
+    # verses is expected to be like MAZMUR 143:1-2.5-6.7ab.8ab.10;R:1a
+    # TEMPORARY MEASURE
+    # mazmur_verse = "Mzm. 119:1-2.4-5.17-18.33-34;R:1a"
+
     # scrape from sources
-    first_reading, first_verse, psalm_loc, second_reading, second_verse, gospel, gospel_verse = extract_universalis(mass_date)
+    first_reading, first_verse, psalm_loc, second_reading, second_verse, gospel_acclamation, gospel, gospel_verse = extract_universalis(mass_date)    
     texts_id, id_verses = extract_imankatolik(mass_date)
     psalms = get_en_psalms(mazmur_verse)
+    # TEMPORARY MEASURE
+    # id_verses = "Zef. 2:3, 3:12-13; Mzm. 146:1,7,8-9a,9bc-10; 1Kor. 1:26-31; Mat. 5:1-12a."
 
     id_verses_split = id_verses.split(";")
     id_first_verse = ABBREVS[id_verses_split[0].split(".")[0].strip()]
@@ -340,7 +376,7 @@ def main():
 
     create_second_reading_slide(prs, texts_id[2], second_reading, f"{id_second_verse.upper()} ({second_book.upper()}) {second_verse_num}")
 
-    create_gospel_acclamation_slide(prs, ayat, "Translate it yourself please I have no idea where to find the source :)")
+    create_gospel_acclamation_slide(prs, ayat, gospel_acclamation)
 
     create_gospel_slide(prs, texts_id[3], gospel, f"{id_gospel_verse.upper()} ({gospel_book.upper()}) {gospel_verse_num}")
     pptxfilename = mass_date.strftime("%Y%m%d")
