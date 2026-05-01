@@ -11,6 +11,7 @@ from time import sleep
 import re
 import itertools
 
+
 # Target website
 
 
@@ -93,24 +94,31 @@ def create_gospel_slide(prs, content_id, content_en, bible_loc):
     gospel.placeholders[GOSPEL_EN].text = content_en
     gospel.placeholders[GOSPEL_VERSES].text = bible_loc
 
-def create_resp_psalm_slide(prs, bible_loc, text_id, text_en):
+def create_resp_psalm_slide(prs, bible_loc):
     responsorial_psalm = prs.slides.add_slide(prs.slide_layouts[PSALM_LAYOUT])
     responsorial_psalm.placeholders[PSALM_VERSES].text = bible_loc
-    responsorial_psalm.placeholders[PSALM_IMAGE].insert_picture(f"resources/{FILENAMES[0]}")
-    responsorial_psalm.placeholders[PSALM_TEXT_EN].text = text_en
-    responsorial_psalm.placeholders[PSALM_TEXT_INDO].text = text_id
+    responsorial_psalm.placeholders[PSALM1_IMAGE].insert_picture(f"resources/{FILENAMES[0]}")
 
-def create_gospel_acclamation_slide(prs, verse_id, verse_en):
+def create_psalm2_slide(prs, bible_loc, text_id, text_en):
+    psalm2 = prs.slides.add_slide(prs.slide_layouts[PSALM2_LAYOUT])
+    psalm2.placeholders[PSALM_VERSES].text = bible_loc
+    psalm2.placeholders[PSALM2_TEXT_EN].text = text_en
+    psalm2.placeholders[PSALM2_TEXT_INDO].text = text_id
+
+def create_gospel_acclamation_slide(prs, verse_id, verse_en, bible_loc):
     gospel_acclamation = prs.slides.add_slide(prs.slide_layouts[GOSPEL_ACCLAMATION_LAYOUT])
     gospel_acclamation.placeholders[GOSPEL_ACCLAMATION_IMAGE].insert_picture(f"resources/{FILENAMES[1]}")
     gospel_acclamation.placeholders[GOSPEL_ACCLAMATION_TEXT_INDO].text = verse_id
     gospel_acclamation.placeholders[GOSPEL_ACCLAMATION_TEXT_EN].text = verse_en
+    gospel_acclamation.placeholders[GOSPEL_ACCLAMATION_VERSE].text = bible_loc
 
 def download_images_and_get_verse(mass_date):
     # returns ([mazmurs], ayat): ([String], String)
     # download responsorial psalm and gospel acclamation images
     
-    mass_title_id = calendar[mass_date.month][mass_date.strftime("%Y-%m-%d")]
+    mass_title_id = os.getenv("MASS_TITLE")
+    if mass_title_id is None:
+        mass_title_id = calendar[mass_date.month][mass_date.strftime("%Y-%m-%d")]
 
     for y in TRIES:
         url = f"{LAGUMISA_BASE_URL}{y}-{mass_title_id}"
@@ -170,14 +178,15 @@ def extract_universalis(mass_date):
     first_verse = table[0].get_text()
     psalm_loc = table[1].get_text()
     second_verse = table[2].get_text()
-    gospel_verse = table[4].get_text()
+    gospel_acclamation_verse = table[-2].get_text()
+    gospel_verse = table[-1].get_text()
 
     first_reading = ""
     second_reading = ""
     gospel_acclamation = ""
     gospel = ""
     # signifies if they have collected first, second and gospel
-    flags = [False, False, False, False] # first reading second reading, gospel acclamation, gospel
+    flags = [False, False, False, False] # first reading, second reading, gospel acclamation, gospel
 
     line_iter = iter(content.split('\n'))
     
@@ -237,7 +246,7 @@ def extract_universalis(mass_date):
             # all three has been extracted, no need to go any further
             break
     
-    return (first_reading, first_verse, psalm_loc, second_reading, second_verse, gospel_acclamation, gospel, gospel_verse)
+    return (first_reading, first_verse, psalm_loc, second_reading, second_verse, gospel_acclamation, gospel_acclamation_verse, gospel, gospel_verse)
 
 def extract_imankatolik(mass_date):
     # scrape from https://www.imankatolik.or.id/kalender.php
@@ -286,9 +295,7 @@ def get_en_psalms(verses):
     # verses is expected to be like MAZMUR 143:1-2.5-6.7ab.8ab.10;R:1a
 
     # removes MAZMUR, can assume its from PSALM, and remove last bits after ; which we don't need
-    # TEMPORARY MEASURE
     verses = verses.split(" ", 1)[1].split(";")[0] 
-    # verses = verses.split(";")[0]
     # 143:1-2.5-6.7ab.8ab.10
     # remove any letters
     verses = verses.replace("a", "").replace("b", "").replace("c", "").replace("d", "")
@@ -338,97 +345,67 @@ def peek(iterable):
     return first, itertools.chain([first], iterable)
 
 def main():
+    mass_date = os.getenv("MASS_DATE")
+    env_mazmur_verse = os.getenv("MAZMUR_VERSE")
+    env_id_verses = os.getenv("ID_VERSES")
 
-    mass_date = get_next_sunday()
-    # mass_date = datetime.strptime("01-01-2026", "%d-%m-%Y").date()
+    if mass_date is None: # override manually
+        mass_date = get_next_sunday()
+    else:
+        mass_date = datetime.strptime(mass_date, "%Y%m%d").date()
 
-    # scrape from lagumisa
-    mazmur, mazmur_verse, ayat = download_images_and_get_verse(mass_date)
-
-    # verses is expected to be like MAZMUR 143:1-2.5-6.7ab.8ab.10;R:1a
-    # TEMPORARY MEASURE
-    # mazmur_verse = "Mzm. 119:1-2.4-5.17-18.33-34;R:1a"
-
-    # scrape from sources
-    first_reading, first_verse, psalm_loc, second_reading, second_verse, gospel_acclamation, gospel, gospel_verse = extract_universalis(mass_date)    
-    texts_id, id_verses = extract_imankatolik(mass_date)
-    psalms = get_en_psalms(mazmur_verse)
-    # TEMPORARY MEASURE
-    # id_verses = "Zef. 2:3, 3:12-13; Mzm. 146:1,7,8-9a,9bc-10; 1Kor. 1:26-31; Mat. 5:1-12a."
-
-    id_verses_split = id_verses.split(";")
-    id_first_verse = ABBREVS[id_verses_split[0].split(".")[0].strip()]
-    id_second_verse = ABBREVS[id_verses_split[2].split(".")[0].strip()]
-    id_gospel_verse = ABBREVS[id_verses_split[3].split(".")[0].strip()]
-
-    first_book, first_verse_num = first_verse.rsplit(" ", 1)
-    second_book, second_verse_num = second_verse.rsplit(" ", 1)
-    gospel_book, gospel_verse_num = gospel_verse.rsplit(" ", 1)
-
-    # create the presentation
+    slide_type = os.getenv("TYPE")
     prs = Presentation("resources/template.pptx")
-    create_warning_slide(prs, id_verses, f"{first_verse};{second_verse};{gospel_verse}.")
-    create_birthday_slide(prs, mass_date)
-    create_first_reading_slide(prs, texts_id[0], first_reading, f"{id_first_verse.upper()} ({first_book.upper()}) {first_verse_num}")
+    if slide_type == "2":
+        create_birthday_slide(prs, mass_date)
 
-    for text in mazmur:
-        create_resp_psalm_slide(prs, psalm_loc, text, psalms)
+    else:
+        # all
 
-    create_second_reading_slide(prs, texts_id[2], second_reading, f"{id_second_verse.upper()} ({second_book.upper()}) {second_verse_num}")
+        # scrape from lagumisa
+        mazmur, mazmur_verse, ayat = download_images_and_get_verse(mass_date)
 
-    create_gospel_acclamation_slide(prs, ayat, gospel_acclamation)
+        # verses is expected to be like MAZMUR 143:1-2.5-6.7ab.8ab.10;R:1a
+        if env_mazmur_verse is not None: # override manually
+            mazmur_verse = env_mazmur_verse
 
-    create_gospel_slide(prs, texts_id[3], gospel, f"{id_gospel_verse.upper()} ({gospel_book.upper()}) {gospel_verse_num}")
+        # scrape from sources
+        first_reading, first_verse, psalm_loc, second_reading, second_verse, gospel_acclamation, gospel_acclamation_verse, gospel, gospel_verse = extract_universalis(mass_date)    
+        texts_id, id_verses = extract_imankatolik(mass_date)
+        psalms = get_en_psalms(mazmur_verse)
+
+        if env_id_verses is not None: # override manually
+            id_verses = env_id_verses
+
+        id_verses_split = id_verses.split(";")
+        id_first_verse = ABBREVS[id_verses_split[0].split(".")[0].strip()]
+        id_second_verse = ABBREVS[id_verses_split[2].split(".")[0].strip()]
+        id_gospel_verse = ABBREVS[id_verses_split[3].split(".")[0].strip()]
+
+        first_book, first_verse_num = first_verse.rsplit(" ", 1)
+        second_book, second_verse_num = second_verse.rsplit(" ", 1)
+        gospel_book, gospel_verse_num = gospel_verse.rsplit(" ", 1)
+
+        # create the presentation
+        
+        create_warning_slide(prs, id_verses, f"{first_verse};{second_verse};{gospel_verse}.")
+        create_birthday_slide(prs, mass_date)
+        create_first_reading_slide(prs, texts_id[0], first_reading, f"{id_first_verse.upper()} ({first_book.upper()}) {first_verse_num}")
+
+        for text in mazmur:
+            create_resp_psalm_slide(prs, psalm_loc)
+            create_psalm2_slide(prs, psalm_loc, text, psalms)
+        
+        create_resp_psalm_slide(prs, psalm_loc)
+
+        create_second_reading_slide(prs, texts_id[2], second_reading, f"{id_second_verse.upper()} ({second_book.upper()}) {second_verse_num}")
+
+        create_gospel_acclamation_slide(prs, ayat, gospel_acclamation, gospel_acclamation_verse)
+
+        create_gospel_slide(prs, texts_id[3], gospel, f"{id_gospel_verse.upper()} ({gospel_book.upper()}) {gospel_verse_num}")
+    
     pptxfilename = mass_date.strftime("%Y%m%d")
     prs.save(f"{pptxfilename}.pptx")
 
 if __name__ == "__main__":
     main()
-
-
-
-""" 
-old code using the bible here
-
-def extract_mass_reading(mass_reading):
-    first_readings = []
-    first_verses = []
-    second_readings = []
-    second_verses = []
-    gospel = []
-    gospel_verses = []
-    psalm_loc = ""
-
-    for section in mass_reading:
-        if section["header"] == "Reading 1":
-            for r in section["readings"]:
-                first_readings.append(r["text"])
-                first_verses.append(r["verses"][0]["text"])
-        
-        elif section["header"] == "Reading 2":
-            for r in section["readings"]:
-                second_readings.append(r["text"])
-                second_verses.append(r["verses"][0]["text"])
-        elif section["header"] == "Responsorial Psalm":
-            psalm_loc = section["readings"][0]["verses"][0]["text"]
-        elif section["header"] == "Gospel":
-            for r in section["readings"]:
-                gospel.append(r["text"])
-                gospel_verses.append(r["verses"][0]["text"])
-    
-    return (first_readings, first_verses, psalm_loc, second_readings, second_verses, gospel, gospel_verses)
-
-mass_reading = None
-
-# find mass_reading for mass date
-for i, r in enumerate(mass_readings):
-    if r["date"] == mass_date.strftime("%Y-%m-%d"):
-        mass_reading = mass_readings[i]["sections"]
-        break
-
-if not mass_reading:
-    raise Exception(f"Couldn't find date {mass_date.strftime('%Y-%m-%d')}")
-# now do some magic to extract readings, psalm and gospel
-first_readings, first_verses, psalm_loc, second_readings, second_verses, gospel, gospel_verses = extract_mass_reading(mass_reading)
-"""
-
