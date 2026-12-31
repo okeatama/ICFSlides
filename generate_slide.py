@@ -179,7 +179,7 @@ def extract_universalis(mass_date):
     psalm_loc = table[1].get_text()
     second_verse = table[2].get_text()
     gospel_acclamation_verse = table[-2].get_text()
-    gospel_verse = table[-1].get_text()
+    gospel_verse = table[-1].get_text().upper()
 
     first_reading = ""
     second_reading = ""
