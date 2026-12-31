@@ -38,5 +38,8 @@ for month in calendar:
 
         month[k] = new_v
 
+if calendar[0]:
+    calendar.insert(0, dict())
+
 with open("JSON/calendar.json", "w") as file:
     json.dump(calendar, file, indent=4)

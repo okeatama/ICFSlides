@@ -45,9 +45,10 @@ Finally, with some magic from `python-pptx` library, `generate_slide.py` will cr
 
 # Generating new calendar
 
-1. Run `tutorial/run_crawler.bat` with venv
-2. Copy `calendar.json` to `JSON/`
-3. Run `resources/edit_calendar.py`
+1. Change year, start and end date in `tutorial/tutorial/spiders/calendar.py`
+2. Run `tutorial/run_crawler.bat` with venv
+3. Copy `calendar.json` to `JSON/`
+4. Run `resources/edit_calendar.py`
 
 # Manual modes
 See `.env.example`, copy it and rename it to .env. Then run `generate_slide.py` with that .env as its environment file

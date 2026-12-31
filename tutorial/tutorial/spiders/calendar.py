@@ -2,9 +2,9 @@ import scrapy
 from datetime import datetime, timedelta
 from urllib.parse import urlparse, parse_qs
 
-YEAR = 2026
-DATE_START = "2026-01-01"
-DATE_END = "2027-01-01"
+YEAR = 2027
+DATE_START = "2027-01-01"
+DATE_END = "2028-01-01"
 
 BASE_URL = "https://www.imankatolik.or.id/kalender.php?"
 # converts month number to ID abbrev for months, index 0 is empty
